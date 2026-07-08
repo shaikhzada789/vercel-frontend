@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Registration Portal</title>
+    <style>
+      :root {
+        --primary: #1f6feb;
+        --primary-dark: #0f4fb8;
+        --accent: #20b2aa;
+        --bg: #f4f8ff;
+        --surface: #ffffff;
+        --text: #16324f;
+        --muted: #6b7a90;
+        --border: #dbe7f5;
+        --success: #2e8b57;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f4f8ff 0%, #eaf4ff 100%);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        color: #fff;
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 16px 45px rgba(31, 111, 235, 0.22);
+      }
+
+      .hero h1 { margin: 0 0 10px; font-size: 2rem; }
+      .hero p { margin: 0; line-height: 1.6; opacity: 0.96; }
+
+      .progress {
+        display: flex;
+        gap: 12px;
+        margin: 24px 0 18px;
+        flex-wrap: wrap;
+      }
+
+      .step {
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: #e8f2ff;
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+
+      .step.active {
+        background: var(--primary);
+        color: white;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: 0 12px 28px rgba(22, 50, 79, 0.07);
+      }
+
+      .screen { display: none; }
+      .screen.active { display: block; }
+
+      .screen h2 { margin-top: 0; margin-bottom: 8px; }
+      .screen p { color: var(--muted); line-height: 1.6; }
+
+      form { display: grid; gap: 16px; }
+
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      input, select, textarea, button {
+        font: inherit;
+      }
+
+      input, select, textarea {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: #fbfdff;
+        color: var(--text);
+      }
+
+      textarea { min-height: 100px; resize: vertical; }
+
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 16px;
+        background: var(--primary);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      button.secondary {
+        background: #e8f2ff;
+        color: var(--primary-dark);
+      }
+
+      button:hover { background: var(--primary-dark); }
+      button.secondary:hover { background: #dcecff; }
+
+      .summary-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .summary-item {
+        padding: 12px 14px;
+        background: #f8fbff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      .summary-item strong { display: block; margin-bottom: 4px; }
+
+      .status {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #eafbf2;
+        color: var(--success);
+        border: 1px solid #c8ebd1;
+        display: none;
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .chip {
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: #f1f6ff;
+        color: var(--primary-dark);
+        font-size: 0.9rem;
+      }
+
+      .clear-btn {
+        margin-top: 16px;
+        background: #f1f5f9;
+        color: var(--text);
+      }
+
+      .clear-btn:hover { background: #e2e8f0; }
+
+      @media (max-width: 760px) {
+        .row { grid-template-columns: 1fr; }
+        .actions { flex-direction: column-reverse; }
+        .container { padding: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <section class="hero">
+        <h1>Patient Registration Portal</h1>
+        <p>Complete your registration in five simple steps. All information is saved locally in your browser so you can continue anytime.</p>
+      </section>
+
+      <div class="progress" id="progressBar">
+        <div class="step active">1. Welcome</div>
+        <div class="step">2. Personal</div>
+        <div class="step">3. Health</div>
+        <div class="step">4. Visit</div>
+        <div class="step">5. Review</div>
+      </div>
+
+      <div class="card">
+        <section class="screen active" data-screen="0">
+          <h2>Welcome</h2>
+          <p>Start your patient registration journey with a quick and secure form. Your progress is stored on this device using local storage.</p>
+          <div class="chip-row">
+            <span class="chip">Secure</span>
+            <span class="chip">Fast</span>
+            <span class="chip">Saved locally</span>
+          </div>
+          <div class="actions">
+            <div></div>
+            <button type="button" data-next>Start Registration</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="1">
+          <h2>Step 2 — Personal Information</h2>
+          <p>Tell us who you are so we can prepare your care record.</p>
+          <form id="personalForm">
+            <div class="row">
+              <label>Full Name<input type="text" name="fullName" placeholder="Enter full name" required /></label>
+              <label>Date of Birth<input type="date" name="dob" required /></label>
+            </div>
+            <div class="row">
+              <label>Gender<select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label>
+              <label>Phone Number<input type="tel" name="phone" placeholder="e.g. 09001234567" required /></label>
+            </div>
+            <label>Email Address<input type="email" name="email" placeholder="name@example.com" required /></label>
+            <label>Home Address<textarea name="address" placeholder="Enter your residential address" required></textarea></label>
+            <div class="actions">
+              <button type="button" class="secondary" data-prev>Back</button>
+              <button type="button" data-next>Continue</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="screen" data-screen="2">
+          <h2>Step 3 — Health & Emergency Details</h2>
+          <p>Share your medical concern and emergency contact information.</p>
+          <form id="healthForm">
+            <div class="row">
+              <label>Emergency Contact<input type="text" name="emergencyContact" placeholder="Name of contact person" required /></label>
+              <label>Emergency Phone<input type="tel" name="emergencyPhone" placeholder="Emergency contact number" required /></label>
+            </div>
+            <label>Medical Concern / Symptoms<textarea name="symptoms" placeholder="Briefly describe your concern" required></textarea></label>
+            <label>Current Medication (optional)<input type="text" name="medication" placeholder="Any medications in use" /></label>
+            <div class="actions">
+              <button type="button" class="secondary" data-prev>Back</button>
+              <button type="button" data-next>Continue</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="screen" data-screen="3">
+          <h2>Step 4 — Appointment Preferences</h2>
+          <p>Choose the department and timing that suits you best.</p>
+          <form id="visitForm">
+            <div class="row">
+              <label>Preferred Department<select name="department" required><option value="">Select department</option><option>General Medicine</option><option>Pediatrics</option><option>Cardiology</option><option>Orthopedics</option><option>Dermatology</option></select></label>
+              <label>Preferred Date<input type="date" name="appointmentDate" required /></label>
+            </div>
+            <label>Preferred Time<select name="appointmentTime" required><option value="">Select time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+            <label>Special Notes<textarea name="notes" placeholder="Any additional information"></textarea></label>
+            <div class="actions">
+              <button type="button" class="secondary" data-prev>Back</button>
+              <button type="button" data-next>Review Details</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="screen" data-screen="4">
+          <h2>Step 5 — Review & Confirm</h2>
+          <p>Verify your registration details before completing.</p>
+          <div class="summary-list" id="summaryList"></div>
+          <div class="status" id="statusMessage">Registration completed successfully. Your data is safely stored on this device.</div>
+          <div class="actions">
+            <button type="button" class="secondary" data-prev>Back</button>
+            <button type="button" id="completeBtn">Complete Registration</button>
+          </div>
+          <button type="button" class="clear-btn" id="clearBtn">Clear Saved Data</button>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "patient-registration-flow";
+      const screens = Array.from(document.querySelectorAll(".screen"));
+      const steps = Array.from(document.querySelectorAll(".step"));
+      const summaryList = document.getElementById("summaryList");
+      const statusMessage = document.getElementById("statusMessage");
+      const completeBtn = document.getElementById("completeBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      let currentScreen = Number(localStorage.getItem("patient-current-screen") || 0);
+      let formData = loadData();
+
+      function loadData() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+        localStorage.setItem("patient-current-screen", String(currentScreen));
+      }
+
+      function bindInputListeners() {
+        document.querySelectorAll("input, select, textarea").forEach((field) => {
+          field.addEventListener("input", () => updateField(field.name, field.value));
+          field.addEventListener("change", () => updateField(field.name, field.value));
+        });
+      }
+
+      function updateField(name, value) {
+        if (name) {
+          formData[name] = value;
+          saveData();
+        }
+      }
+
+      function populateFormFields() {
+        document.querySelectorAll("input, select, textarea").forEach((field) => {
+          if (field.name && Object.prototype.hasOwnProperty.call(formData, field.name)) {
+            field.value = formData[field.name] || "";
+          }
+        });
+      }
+
+      function renderSummary() {
+        const items = [
+          ["Full Name", formData.fullName || "Not provided"],
+          ["Phone", formData.phone || "Not provided"],
+          ["Email", formData.email || "Not provided"],
+          ["Emergency Contact", formData.emergencyContact || "Not provided"],
+          ["Department", formData.department || "Not provided"],
+          ["Appointment Date", formData.appointmentDate || "Not provided"],
+        ];
+
+        summaryList.innerHTML = items
+          .map(
+            ([label, value]) => `
+              <div class="summary-item">
+                <strong>${label}</strong>
+                <span>${value}</span>
+              </div>`
+          )
+          .join("");
+      }
+
+      function showScreen(index) {
+        currentScreen = index;
+        screens.forEach((screen, idx) => screen.classList.toggle("active", idx === index));
+        steps.forEach((step, idx) => step.classList.toggle("active", idx === index));
+        if (index === 4) {
+          renderSummary();
+        }
+        saveData();
+      }
+
+      document.querySelectorAll("[data-next]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (currentScreen < screens.length - 1) {
+            showScreen(currentScreen + 1);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-prev]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (currentScreen > 0) {
+            showScreen(currentScreen - 1);
+          }
+        });
+      });
+
+      completeBtn.addEventListener("click", () => {
+        formData.completed = true;
+        saveData();
+        statusMessage.style.display = "block";
+      });
+
+      clearBtn.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("patient-current-screen");
+        formData = {};
+        currentScreen = 0;
+        populateFormFields();
+        showScreen(0);
+        statusMessage.style.display = "none";
+      });
+
+      bindInputListeners();
+      populateFormFields();
+      showScreen(currentScreen);
+    </script>
+  </body>
+</html>
